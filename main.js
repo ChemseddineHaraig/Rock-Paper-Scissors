@@ -42,7 +42,7 @@ function playGame() {
       return `you lose! ${computerChoice} beats ${humanChoice}`;
     }
   }
-  for (let i = 0; i++; i < 5) {
+  for (let i = 0; i < 5; i++) {
     console.log(playRound(getHumanChoice(), getComputerChoice()));
   }
 
