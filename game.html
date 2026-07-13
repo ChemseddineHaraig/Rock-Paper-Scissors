@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rock Paper Scissors!</title>
+    <style>
+        :root {
+            --bg-gradient: linear-gradient(135deg, #a1c4fd 0%, #c2e9fb 100%);
+            --panel-bg: rgba(255, 255, 255, 0.45);
+            --text-color: #2c3e50;
+            --rock-color: #ff9f43;
+            --paper-color: #1dd1a1;
+            --scissors-color: #54a0ff;
+            --btn-blue: #341f97;
+            --btn-gray: #8395a7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-gradient);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: var(--text-color);
+            padding: 20px;
+        }
+
+        .game-container {
+            background: var(--panel-bg);
+            backdrop-filter: blur(10px);
+            border-radius: 24px;
+            padding: 30px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+        }
+
+        h1 {
+            font-size: 2.2rem;
+            color: #222f3e;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 5px;
+            text-shadow: 1px 1px 2px rgba(255,255,255,0.6);
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 25px;
+            opacity: 0.8;
+        }
+
+        .players-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .badge {
+            background: rgba(255, 255, 255, 0.8);
+            padding: 8px 16px;
+            border-radius: 30px;
+            font-weight: bold;
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+
+        .badge-player { border: 2px solid var(--rock-color); }
+        .badge-opponent { border: 2px solid var(--scissors-color); }
+
+        .arena {
+            display: grid;
+            grid-template-columns: 1fr auto 1fr;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.25);
+            border-radius: 16px;
+            padding: 30px 20px;
+            margin-bottom: 25px;
+            min-height: 180px;
+        }
+
+        .vs-divider {
+            font-weight: 900;
+            font-size: 1.5rem;
+            color: #576574;
+            background: rgba(255,255,255,0.7);
+            width: 45px;
+            height: 45px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border-radius: 50%;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .display-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .hand-placeholder {
+            width: 90px;
+            height: 90px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 3rem;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+            border: 3px solid transparent;
+        }
+
+        .hand-label {
+            font-size: 0.9rem;
+            font-weight: 600;
+            opacity: 0.7;
+        }
+
+        .status-message {
+            font-size: 1.3rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+            min-height: 1.6rem;
+        }
+
+        .score-board {
+            font-size: 1.4rem;
+            font-weight: 800;
+            background: rgba(34, 47, 62, 0.9);
+            color: #fff;
+            display: inline-block;
+            padding: 8px 24px;
+            border-radius: 30px;
+            margin-bottom: 30px;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+        }
+
+        .choices-container {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .choice-btn {
+            border: none;
+            border-radius: 16px;
+            padding: 15px 0;
+            width: 110px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .choice-btn span {
+            font-size: 2rem;
+        }
+
+        .btn-rock { background-color: var(--rock-color); }
+        .btn-paper { background-color: var(--paper-color); }
+        .btn-scissors { background-color: var(--scissors-color); }
+
+        .choice-btn:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+
+        .choice-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+
+        .action-btn {
+            border: none;
+            padding: 12px 28px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 700;
+            color: white;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn-reset { background-color: var(--btn-gray); }
+
+        .action-btn:hover {
+            opacity: 0.9;
+        }
+
+        .winner-glow {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(255, 234, 167, 0.8);
+            border-color: #ffeaa7;
+        }
+
+        @media (max-width: 500px) {
+            .arena {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            .vs-divider {
+                margin: 0 auto;
+            }
+            .choices-container {
+                flex-wrap: wrap;
+            }
+            .choice-btn {
+                width: 30%;
+                flex-grow: 1;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="game-container">
+        <h1>Rock Paper Scissors!</h1>
+        <p class="subtitle">Choose your move!</p>
+
+        <div class="players-header">
+            <div class="badge badge-player">👤 YOU</div>
+            <div class="badge badge-opponent">🤖 OPPONENT</div>
+        </div>
+
+        <div class="arena">
+            <div class="display-card">
+                <div class="hand-placeholder" id="player-display">❔</div>
+                <div class="hand-label">Player's Hand</div>
+            </div>
+            
+            <div class="vs-divider">VS</div>
+            
+            <div class="display-card">
+                <div class="hand-placeholder" id="opponent-display">❔</div>
+                <div class="hand-label">Opponent's Hand</div>
+            </div>
+        </div>
+
+        <div class="status-message" id="status-text">Click a button below to play!</div>
+
+        <div class="score-board">
+            YOU: <span id="player-score">0</span> | OPPONENT: <span id="opponent-score">0</span>
+        </div>
+
+        <div class="choices-container">
+            <button class="choice-btn btn-rock" onclick="playRound('rock')">
+                <span>✊</span>ROCK
+            </button>
+            <button class="choice-btn btn-paper" onclick="playRound('paper')">
+                <span>✋</span>PAPER
+            </button>
+            <button class="choice-btn btn-scissors" onclick="playRound('scissors')">
+                <span>✌️</span>SCISSORS
+            </button>
+        </div>
+
+        <div class="controls">
+            <button class="action-btn btn-reset" onclick="resetGame()">Reset Scores</button>
+        </div>
+    </div>
+
+    <script>
+        let pScore = 0;
+        let oScore = 0;
+
+        const emojiMap = {
+            'rock': '✊',
+            'paper': '✋',
+            'scissors': '✌️'
+        };
+
+        const playerDisplay = document.getElementById('player-display');
+        const opponentDisplay = document.getElementById('opponent-display');
+        const statusText = document.getElementById('status-text');
+        const playerScoreEl = document.getElementById('player-score');
+        const opponentScoreEl = document.getElementById('opponent-score');
+
+        function getOpponentChoice() {
+            const choices = ['rock', 'paper', 'scissors'];
+            const randomIndex = Math.floor(Math.random() * choices.length);
+            return choices[randomIndex];
+        }
+
+        function playRound(playerChoice) {
+            // Instantly clear visual indicators from last move
+            playerDisplay.classList.remove('winner-glow');
+            opponentDisplay.classList.remove('winner-glow');
+
+            const opponentChoice = getOpponentChoice();
+
+            // Render selections instantly
+            playerDisplay.textContent = emojiMap[playerChoice];
+            opponentDisplay.textContent = emojiMap[opponentChoice];
+
+            // Evaluate game outcomes
+            if (playerChoice === opponentChoice) {
+                statusText.textContent = `It's a tie! Both chose ${playerChoice.toUpperCase()}.`;
+            } else if (
+                (playerChoice === 'rock' && opponentChoice === 'scissors') ||
+                (playerChoice === 'paper' && opponentChoice === 'rock') ||
+(playerChoice === 'scissors' && opponentChoice === 'paper')) {pScore++;playerScoreEl.textContent = pScore;statusText.textContent = ${playerChoice.toUpperCase()} beats ${opponentChoice.toUpperCase()}! You Win!;playerDisplay.classList.add('winner-glow');} else {oScore++;opponentScoreEl.textContent = oScore;statusText.textContent = ${opponentChoice.toUpperCase()} beats ${playerChoice.toUpperCase()}! Opponent Wins.;opponentDisplay.classList.add('winner-glow');}}function resetGame() {pScore = 0;oScore = 0;playerScoreEl.textContent = '0';opponentScoreEl.textContent = '0';playerDisplay.textContent = '❔';opponentDisplay.textContent = '❔';playerDisplay.classList.remove('winner-glow');opponentDisplay.classList.remove('winner-glow');statusText.textContent = 'Game reset. Make a move to start!';}
